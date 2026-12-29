@@ -21,7 +21,10 @@ a:hover,summary:hover,button:hover{color:var(--sea)}
 .mast{padding:clamp(25px,5vh,54px) 0 12px;border-bottom:1px solid var(--ink)}
 .micro,.kicker,time,.control{font:500 11px/1.65 var(--sans);letter-spacing:.17em;text-transform:uppercase}
 .mast span:last-child{text-align:right}
-.hero{flex:1;display:grid;grid-template-columns:43% 57%;align-items:center;min-width:0}
+#cs-bg-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.hero .figure{z-index:1}
+.hero .intro{background:radial-gradient(ellipse closest-side at 40% 50%,var(--paper) 20%,transparent 100%)}
+.hero{position:relative;isolation:isolate;flex:1;display:grid;grid-template-columns:43% 57%;align-items:center;min-width:0}
 .intro{padding-block:45px;align-self:center;position:relative;z-index:1;transform:translateY(-6%)}
 .kicker{color:var(--dim);letter-spacing:.14em}
 h1,h2,h3,p,figure,blockquote{margin:0}
@@ -117,6 +120,7 @@ blockquote cite{font-size:12px}
 <header id="top" class="cover">
   <div class="mast micro"><span class="mark">Y. LIN</span><div class="mode"><span>Personal Homepage</span><button type="button" id="theme" aria-label="切换夜蓝模式" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg></button></div></div>
   <div class="hero">
+    <canvas id="cs-bg-canvas" aria-hidden="true"></canvas>
     <div class="intro">
       <p class="kicker">Southeast University<br>School of Cyber Science and Engineering</p>
       <h1>Yixin Lin<small>林逸欣</small></h1>
@@ -151,10 +155,10 @@ blockquote cite{font-size:12px}
     </figure>
   </div>
   <div class="end">
-    <blockquote aria-live="polite" aria-atomic="true"><p id="verse">纸上得来终觉浅，绝知此事要躬行。</p><cite id="byline">陆游《冬夜读书示子聿》</cite></blockquote>
+    <blockquote aria-live="polite" aria-atomic="true"><p id="verse">星垂平野阔，月涌大江流。</p><cite id="byline">杜甫《旅夜书怀》 · 星月</cite></blockquote>
     <div class="tools">
       <div id="picker" hidden>
-        <select aria-label="选择诗词主题" id="topic"><option value="">全部主题</option></select>
+        <select aria-label="选择诗词主题" id="topic"><option value="">全部诗词</option></select>
         <button id="another" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1.5 4-3M14 9c1-1.5 2-3 4-3h3m-3-3 3 3-3 3"/></svg>换一句</button>
       </div>
     <button class="control" id="pause" aria-pressed="false" type="button">暂停动画</button></div>
@@ -227,7 +231,17 @@ const poetry={"山水": [["江流天地外，山色有无中。", "王维", "汉
 ["醉后不知天在水，满船清梦压星河。", "唐温如", "题龙阳县青草湖"],
 ["云母屏风烛影深，长河渐落晓星沉。", "李商隐", "嫦娥"],
 ["今夜月明人尽望，不知秋思落谁家。", "王建", "十五夜望月寄杜郎中"],
-["明月出天山，苍茫云海间。", "李白", "关山月"]], "春夏": [["沾衣欲湿杏花雨，吹面不寒杨柳风。", "志南", "绝句"],
+["明月出天山，苍茫云海间。", "李白", "关山月"]], "江南": [["千里莺啼绿映红，水村山郭酒旗风。", "杜牧", "江南春"],
+["日出江花红胜火，春来江水绿如蓝。", "白居易", "忆江南·江南好"],
+["姑苏城外寒山寺，夜半钟声到客船。", "张继", "枫桥夜泊"],
+["青山隐隐水迢迢，秋尽江南草未凋。", "杜牧", "寄扬州韩绰判官"],
+["烟笼寒水月笼沙，夜泊秦淮近酒家。", "杜牧", "泊秦淮"],
+["西塞山前白鹭飞，桃花流水鳜鱼肥。", "张志和", "渔歌子·西塞山前白鹭飞"]], "边塞": [["大漠孤烟直，长河落日圆。", "王维", "使至塞上"],
+["黄河远上白云间，一片孤城万仞山。", "王之涣", "凉州词二首·其一"],
+["大漠沙如雪，燕山月似钩。", "李贺", "马诗二十三首·其五"],
+["青海长云暗雪山，孤城遥望玉门关。", "王昌龄", "从军行七首·其四"],
+["回乐烽前沙似雪，受降城外月如霜。", "李益", "夜上受降城闻笛"],
+["北风卷地白草折，胡天八月即飞雪。", "岑参", "白雪歌送武判官归京"]], "春夏": [["沾衣欲湿杏花雨，吹面不寒杨柳风。", "志南", "绝句"],
 ["随风潜入夜，润物细无声。", "杜甫", "春夜喜雨"],
 ["春水碧于天，画船听雨眠。", "韦庄", "菩萨蛮·人人尽说江南好"],
 ["小荷才露尖尖角，早有蜻蜓立上头。", "杨万里", "小池"],
@@ -237,18 +251,8 @@ const poetry={"山水": [["江流天地外，山色有无中。", "王维", "汉
 ["停车坐爱枫林晚，霜叶红于二月花。", "杜牧", "山行"],
 ["晚来天欲雪，能饮一杯无？", "白居易", "问刘十九"],
 ["忽如一夜春风来，千树万树梨花开。", "岑参", "白雪歌送武判官归京"],
-["孤舟蓑笠翁，独钓寒江雪。", "柳宗元", "江雪"]], "志向": [["长风破浪会有时，直挂云帆济沧海。", "李白", "行路难·其一"],
-["会当凌绝顶，一览众山小。", "杜甫", "望岳"],
-["大鹏一日同风起，扶摇直上九万里。", "李白", "上李邕"],
-["千磨万击还坚劲，任尔东西南北风。", "郑燮", "竹石"],
-["不畏浮云遮望眼，自缘身在最高层。", "王安石", "登飞来峰"],
-["老骥伏枥，志在千里。", "曹操", "龟虽寿"]], "求知": [["纸上得来终觉浅，绝知此事要躬行。", "陆游", "冬夜读书示子聿"],
-["问渠那得清如许？为有源头活水来。", "朱熹", "观书有感二首·其一"],
-["读书破万卷，下笔如有神。", "杜甫", "奉赠韦左丞丈二十二韵"],
-["不识庐山真面目，只缘身在此山中。", "苏轼", "题西林壁"],
-["欲穷千里目，更上一层楼。", "王之涣", "登鹳雀楼"],
-["试玉要烧三日满，辨材须待七年期。", "白居易", "放言五首·其三"]], "送别": [["海内存知己，天涯若比邻。", "王勃", "送杜少府之任蜀州"],
-["莫愁前路无知己，天下谁人不识君？", "高适", "别董大二首·其一"],
+["孤舟蓑笠翁，独钓寒江雪。", "柳宗元", "江雪"]], "送别": [["春草明年绿，王孙归不归？", "王维", "送别"],
+["山随平野尽，江入大荒流。", "李白", "渡荆门送别"],
 ["孤帆远影碧空尽，唯见长江天际流。", "李白", "黄鹤楼送孟浩然之广陵"],
 ["劝君更尽一杯酒，西出阳关无故人。", "王维", "送元二使安西"],
 ["山回路转不见君，雪上空留马行处。", "岑参", "白雪歌送武判官归京"],
@@ -343,7 +347,6 @@ if(profile.github){
   }
 }
 if(profile.email)addLink(contact,'Email ↗','mailto:'+profile.email);
-const svgNS='http://www.w3.org/2000/svg';
 const lines=document.getElementById('threads');
 const uses=Array.from(lines.querySelectorAll('use'));
 const bands=[];
@@ -358,7 +361,89 @@ const terms=Array.from(document.querySelectorAll('textPath')).map(t=>({t,home:pa
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let frame=0,elapsed=0,previous=0,inView=true;
 const button=document.getElementById('pause');
+// 拓扑背景与前景的 SVG 共用时钟。画布不拦截链接、文本选取或触屏滚动。
+function createTopology(c){
+  const hero=c.parentElement, ctx=c.getContext('2d');
+  if(!ctx)return ()=>{};
+  const tau=Math.PI*2, mouse={x:0,y:0,on:false}, ripples=[];
+  let w=0,h=0,dpr=0,last=0;
+  const nodes=Array.from({length:32},()=>({
+    x:Math.random(),y:Math.random(),
+    vx:(Math.random()-.5)*24,vy:(Math.random()-.5)*24,r:2.5+Math.random()*2
+  }));
+  function resize(){
+    const rect=hero.getBoundingClientRect();
+    const scale=Math.min(window.devicePixelRatio||1,2);
+    if(!rect.width||!rect.height||(w===rect.width&&h===rect.height&&dpr===scale))return;
+    w=rect.width;h=rect.height;dpr=scale;
+    c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    mouse.on=false;ripples.length=0;
+    paint(last);
+  }
+  function point(e){
+    const rect=c.getBoundingClientRect();
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+  }
+  hero.addEventListener('pointermove',e=>{
+    if(paused||e.pointerType==='touch')return;
+    Object.assign(mouse,point(e),{on:true});
+  });
+  function leave(){mouse.on=false}
+  hero.addEventListener('pointerleave',leave);
+  hero.addEventListener('pointercancel',leave);
+  hero.addEventListener('click',e=>{
+    if(paused||!e.detail||e.target.closest('a,button,select'))return;
+    if(ripples.length>=8)ripples.shift();
+    ripples.push({...point(e),r:6,a:.8});
+  });
+  function line(x,y,u,v,alpha){
+    ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+  }
+  function paint(t){
+    const dt=Math.max(0,Math.min(.08,t-last));last=t;
+    if(!w||!h)return;
+    const dark=document.documentElement.dataset.mode==='night';
+    const ink=dark?'#45c6ff':'#147dde', reach=Math.min(150,w*.35);
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle=dark?'#87bbec':'#488ec9';
+    ctx.lineWidth=1;
+    for(const n of nodes){
+      n.x+=n.vx*dt/w;n.y+=n.vy*dt/h;
+      if(n.x<0||n.x>1){n.vx*=-1;n.x=Math.min(1,Math.max(0,n.x))}
+      if(n.y<0||n.y>1){n.vy*=-1;n.y=Math.min(1,Math.max(0,n.y))}
+      n.px=n.x*w;n.py=n.y*h;
+    }
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      for(let j=i+1;j<nodes.length;j++){
+        const b=nodes[j],d=Math.hypot(a.px-b.px,a.py-b.py);
+        if(d<reach)line(a.px,a.py,b.px,b.py,(1-d/reach)*.28);
+      }
+    }
+    ctx.strokeStyle=ctx.fillStyle=ink;
+    for(const n of nodes){
+      const d=mouse.on?Math.hypot(n.px-mouse.x,n.py-mouse.y):Infinity;
+      if(d<140)line(mouse.x,mouse.y,n.px,n.py,.4*(1-d/190));
+      ctx.globalAlpha=d<140 ? .85 : (dark ? .54 : .39);
+      ctx.beginPath();ctx.arc(n.px,n.py,n.r*(w<520 ? .72 : 1),0,tau);ctx.fill();
+    }
+    for(let i=ripples.length-1;i>=0;i--){
+      const p=ripples[i];p.r+=150*dt;p.a*=Math.pow(.96,60*dt);
+      ctx.globalAlpha=p.a;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,tau);ctx.stroke();
+      if(p.a<.03)ripples.splice(i,1);
+    }
+    ctx.globalAlpha=1;
+  }
+  if('ResizeObserver' in window)new ResizeObserver(resize).observe(hero);
+  window.addEventListener('resize',resize);
+  theme.addEventListener('click',()=>paint(last));
+  resize();
+  return paint;
+}
+const renderTopology=createTopology(get('cs-bg-canvas'));
 function draw(t){
+  renderTopology(t);
   for(const {v,i,n} of bands){
     const skew=n*(1.5+0.75*Math.sin(t*0.38+i*1.7));
     v.setAttribute('transform','rotate('+skew+' 310 255) translate('+(n*1.7)+' '+(n*2)+')');
@@ -382,7 +467,7 @@ function update(){
 button.addEventListener('click',()=>{paused=!paused;update()});
 document.addEventListener('visibilitychange',update);
 if('IntersectionObserver' in window){
-  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;update()}).observe(lines.ownerSVGElement);
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;update()}).observe(get('cs-bg-canvas').parentElement);
 }
 draw(0);update();
 </script>
